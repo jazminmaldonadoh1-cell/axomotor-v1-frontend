@@ -322,3 +322,28 @@
   .manage-row { grid-template-columns: 1fr; }
   .form-grid .span-2 { grid-column: auto; }
 }
+
+/* ===== Mapa general de incidencias ===== */
+.incidents-map { padding: 16px; }
+.form-hint.warn { color: #9b5b00; font-weight: 600; }
+
+/* Las columnas del formulario no deben ensancharse con opciones largas */
+.modal .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.modal .form-grid select,
+.modal .form-grid input { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 800px) {
+  .modal .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== Mapa en vivo del Inicio ===== */
+.live-map-empty {
+  min-height: 200px;
+  border-radius: 16px;
+  background: #f1e6ea;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 20px;
+}

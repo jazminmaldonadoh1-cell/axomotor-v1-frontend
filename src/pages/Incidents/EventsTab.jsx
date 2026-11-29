@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import api from "../../api/client";
 import Badge from "../../components/Badge";
 import MapView from "../../components/MapView";
-import { SEVERITY } from "../../utils/labels";
+import SeverityLegend from "../../components/SeverityLegend";
+import { fetch_all } from "../../api/lookups";
+import { SEVERITY, SEVERITY_COLOR } from "../../utils/labels";
 import { format_datetime, load_error_text, point_to_latlng } from "../../utils/format";
 
 const SEVERITY_FILTERS = [
@@ -13,9 +14,6 @@ const SEVERITY_FILTERS = [
   { key: "LOW", label: "Bajos" },
   { key: "INFO", label: "Informativos" },
 ];
-
-
-const SEVERITY_COLOR = { CRITICAL: "#d93c42", MEDIUM: "#e0a21f", INFO: "#1456a0" };
 
 
 export default function EventsTab() {
@@ -29,9 +27,8 @@ export default function EventsTab() {
   const [selected_id, set_selected_id] = useState(null);
 
   useEffect(() => {
-    api
-      .get("/vehicles/")
-      .then(({ data }) => {
+    fetch_all("/vehicles/")
+      .then((data) => {
         const sorted = [...data].sort((a, b) => a.plate_number.localeCompare(b.plate_number));
         set_vehicles(sorted);
         if (sorted.length > 0) set_vehicle_id(sorted[0].vehicle_id);
@@ -44,9 +41,8 @@ export default function EventsTab() {
     if (!vehicle_id) return;
     set_is_loading_events(true);
     set_selected_id(null);
-    api
-      .get(`/vehicles/${vehicle_id}/events`)
-      .then(({ data }) => {
+    fetch_all(`/vehicles/${vehicle_id}/events`)
+      .then((data) => {
         set_events([...data].sort((a, b) => new Date(b.registered_at) - new Date(a.registered_at)));
         set_error("");
       })
@@ -122,16 +118,13 @@ export default function EventsTab() {
             {markers.length > 0 ? (
               <>
                 <MapView height={480} markers={visible_markers} />
-                <div className="map-legend">
-                  <span><i style={{ background: SEVERITY_COLOR.CRITICAL }} />Crítico</span>
-                  <span><i style={{ background: SEVERITY_COLOR.MEDIUM }} />Medio</span>
-                  <span><i style={{ background: SEVERITY_COLOR.INFO }} />Informativo</span>
+                <SeverityLegend>
                   {selected_id && (
                     <button className="link-btn" onClick={() => set_selected_id(null)}>
                       Ver todos
                     </button>
                   )}
-                </div>
+                </SeverityLegend>
               </>
             ) : (
               <p className="muted">Los eventos de este filtro no tienen ubicación GPS.</p>
