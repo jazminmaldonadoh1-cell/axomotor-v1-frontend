@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/client";
+import { fetch_all } from "../../api/lookups";
 import { useAuth } from "../../auth/AuthContext";
 import { get_license_status } from "../Admin/helpers";
 import { WelcomeBanner, AccessCards } from "./Welcome";
+import LiveMap from "./LiveMap";
 
 // Etiqueta y punto de color de cada estado de incidencia del backend
 const INCIDENT_STATUS = {
@@ -36,10 +38,10 @@ function StaffOverview() {
   useEffect(() => {
     async function load_kpis() {
       try {
-        const [users_res, drivers_res] = await Promise.all([
-          api.get("/users/"),
-          api.get("/drivers/"),
-        ]);
+        // fetch_all trae todas las páginas (el backend devuelve 20 por defecto)
+        const [users, drivers] = await Promise.all([fetch_all("/users/"), fetch_all("/drivers/")]);
+        const users_res = { data: users };
+        const drivers_res = { data: drivers };
         const licenses = drivers_res.data.map((d) => get_license_status(d.license_exp_date));
         set_kpis({
           enabled_users: users_res.data.filter((u) => u.is_enabled).length,
@@ -108,22 +110,7 @@ function StaffOverview() {
           <div className="card-header">
             <h2>Ubicación en tiempo real</h2>
           </div>
-          <div className="map-placeholder">
-            {/* Dibujo decorativo: el mapa real llega con el módulo de Viajes */}
-            <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <rect width="600" height="300" fill="#f1e6ea" />
-              <rect x="30" y="30" width="180" height="90" rx="14" fill="#e6d3d9" />
-              <rect x="250" y="30" width="140" height="90" rx="14" fill="#d4e3cf" />
-              <rect x="430" y="30" width="140" height="90" rx="14" fill="#e6d3d9" />
-              <rect x="30" y="160" width="180" height="80" rx="14" fill="#e6d3d9" />
-              <rect x="250" y="160" width="320" height="80" rx="14" fill="#e6d3d9" />
-              <path d="M0 270C120 250 260 290 380 270S520 255 600 270V300H0Z" fill="#c9dbe6" />
-              <path d="M0 140H600M225 0V300M410 0V300" stroke="#fff" strokeWidth="14" fill="none" />
-            </svg>
-            <p className="map-note">
-              El mapa en vivo estará disponible cuando el módulo de Viajes esté conectado.
-            </p>
-          </div>
+          <LiveMap />
         </section>
 
         <section className="card alerts-card">

@@ -4,10 +4,10 @@ import { driver_name, vehicle_name } from "../../api/lookups";
 import Badge from "../../components/Badge";
 import MapView from "../../components/MapView";
 import { TRIP_STATUS } from "../../utils/labels";
+import { get_error_text } from "../Admin/helpers";
 import {
   format_datetime,
   format_number,
-  is_missing_endpoint,
   point_to_latlng,
   polygon_to_latlngs,
 } from "../../utils/format";
@@ -16,11 +16,11 @@ import {
 const REFRESH_MS = 15000;
 
 async function fetch_trip_positions(trip) {
-  const { data } = await api.get(`/tracking/positions?trip_id=${trip.trip_id}`);
+  const { data } = await api.get("/tracking/positions", { params: { trip_id: trip.trip_id } });
   return data;
 }
 
-export default function TripPanel({ trip, lookups, on_close }) {
+export default function TripPanel({ trip, lookups, can_manage, on_updated, on_close }) {
   const [positions, set_positions] = useState([]);
   const [is_loading, set_is_loading] = useState(true);
   const [error, set_error] = useState("");
@@ -164,6 +164,58 @@ export default function TripPanel({ trip, lookups, on_close }) {
         <dt>Terminó</dt>
         <dd>{format_datetime(trip.finished_at)}</dd>
       </dl>
+
+      {can_manage && <StatusForm trip={trip} on_updated={on_updated} />}
     </aside>
+  );
+}
+
+// Cambiar el estado del viaje (PUT /trips/{id}). El backend registra solo
+// la hora de inicio al pasar a "En ruta" y la de fin al finalizar o cancelar.
+function StatusForm({ trip, on_updated }) {
+  const [status, set_status] = useState(trip.status);
+  const [error, set_error] = useState("");
+  const [is_saving, set_is_saving] = useState(false);
+
+  async function handle_submit(e) {
+    e.preventDefault();
+    if (status === trip.status) {
+      set_error("Elige un estado diferente al actual.");
+      return;
+    }
+    set_error("");
+    set_is_saving(true);
+    try {
+      const { data } = await api.put(`/trips/${trip.trip_id}`, { status });
+      await on_updated(data);
+    } catch (err) {
+      set_error(get_error_text(err, "No se pudo actualizar el viaje."));
+      set_is_saving(false);
+    }
+  }
+
+  return (
+    <>
+      <h3>Estado del viaje</h3>
+      <form className="manage-box" onSubmit={handle_submit}>
+        <label>
+          Cambiar a
+          <select value={status} onChange={(e) => set_status(e.target.value)}>
+            {Object.entries(TRIP_STATUS).map(([value, { label }]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {error && <div className="error">{error}</div>}
+        <div className="manage-actions">
+          <span className="char-count">Al pasar a «En ruta» o «Finalizado» se guarda la hora.</span>
+          <button type="submit" className="btn-primary" disabled={is_saving}>
+            {is_saving ? "Guardando..." : "Actualizar estado"}
+          </button>
+        </div>
+      </form>
+    </>
   );
 }

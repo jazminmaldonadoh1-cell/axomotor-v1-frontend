@@ -43,12 +43,31 @@ export const PRIORITY = {
   HIGH: { label: "Alta", css: "badge-red" },
 };
 
+// Severidad de los códigos de evento/incidencia (SeverityLevel del backend)
 export const SEVERITY = {
-  INFO: { label: "Informativo", css: "badge-blue" },
-  LOW: { label: "Bajo", css: "badge-cyan" },
+  CRITICAL: { label: "Crítico", css: "badge-red" },
+  HIGH: { label: "Alto", css: "badge-orange" },
   MEDIUM: { label: "Medio", css: "badge-yellow" },
-  HIGH: { label: "Advertencia", css: "badge-orange" },
-  DANGER: { label: "Peligro", css: "badge-red" },
+  LOW: { label: "Bajo", css: "badge-cyan" },
+  INFO: { label: "Informativo", css: "badge-blue" },
+};
+
+// Color del punto en los mapas según la severidad
+export const SEVERITY_COLOR = {
+  CRITICAL: "#d93c42",
+  HIGH: "#e0741f",
+  MEDIUM: "#e0a21f",
+  LOW: "#1f8fa3",
+  INFO: "#1456a0",
+};
+
+// Tipos de notificación (AlertType del backend)
+export const ALERT_TYPE = {
+  ACCOUNT: { label: "Cuenta", icon: "account" },
+  SYSTEM: { label: "Sistema", icon: "info" },
+  VEHICLE_INCIDENT: { label: "Incidencia de vehículo", icon: "vehicles" },
+  TRIP_INCIDENT: { label: "Incidencia de viaje", icon: "incidents" },
+  INCIDENT_UPDATE: { label: "Actualización de incidencia", icon: "incidents" },
 };
 
 export const SERVICE_STATUS = {

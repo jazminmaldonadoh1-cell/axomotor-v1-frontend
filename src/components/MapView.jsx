@@ -30,7 +30,7 @@ function FitToPoints({ points, fit_key }) {
 /**
  * Mapa reutilizable.
  * - paths:    [{ id, positions: [[lat, lng], ...], color? }]
- * - markers:  [{ id, position: [lat, lng], label?, color?, radius? }]
+ * - markers:  [{ id, position: [lat, lng], label?, color?, radius?, on_click? }]
  * - polygons: [{ id, positions: [[lat, lng], ...], label?, active?, on_click? }]
  */
 export default function MapView({ paths = [], markers = [], polygons = [], height = 320 }) {
@@ -79,6 +79,7 @@ export default function MapView({ paths = [], markers = [], polygons = [], heigh
             center={m.position}
             radius={m.radius ?? 8}
             pathOptions={{ color: "#fff", weight: 2, fillColor: m.color ?? GUINDA, fillOpacity: 1 }}
+            eventHandlers={m.on_click ? { click: m.on_click } : undefined}
           >
             {m.label && <Tooltip>{m.label}</Tooltip>}
           </CircleMarker>

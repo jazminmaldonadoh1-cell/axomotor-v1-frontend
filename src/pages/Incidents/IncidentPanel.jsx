@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import api from "../../api/client";
-import { driver_name } from "../../api/lookups";
+import { driver_name, resolve_trip } from "../../api/lookups";
 import Badge from "../../components/Badge";
 import MapView from "../../components/MapView";
-import Notice from "../../components/Notice";
-import { INCIDENT_STATUS, PRIORITY, SEVERITY } from "../../utils/labels";
-import { format_datetime, is_missing_endpoint, point_to_latlng } from "../../utils/format";
+import { INCIDENT_STATUS, PRIORITY, SEVERITY, SEVERITY_COLOR } from "../../utils/labels";
+import { format_datetime, point_to_latlng, polygon_to_latlngs } from "../../utils/format";
 import { get_error_text } from "../Admin/helpers";
 
 const MAX_COMMENT = 500;
+
+function person_name(person) {
+  if (!person) return null;
+  return `${person.first_name} ${person.last_name ?? ""}`.trimEnd();
+}
 
 export default function IncidentPanel({
   incident,
@@ -20,15 +24,42 @@ export default function IncidentPanel({
   on_updated,
   on_close,
 }) {
+  // Detalle completo: viaje, quién la reportó/revisó y evidencias (GET /incidents/{id})
+  const [detail, set_detail] = useState(null);
+  const [detail_state, set_detail_state] = useState("loading"); // loading | ready | error
+
+  useEffect(() => {
+    api
+      .get(`/incidents/${incident.incident_id}`)
+      .then(({ data }) => {
+        set_detail(data);
+        set_detail_state("ready");
+      })
+      .catch(() => set_detail_state("error"));
+  }, [incident.incident_id, incident.status, incident.priority, incident.comments]);
+
+  // Si el viaje no estaba en la lista, se usa el que trae el detalle
+  const full_trip = trip ?? (detail?.trip ? resolve_trip(detail.trip, lookups) : null);
+
   const position = point_to_latlng(incident.geojson);
   const related = all_incidents.find((i) => i.incident_id === incident.related_incident_id);
-  // Incidencias que apuntan a esta como "relacionada"
   const followups = all_incidents.filter((i) => i.related_incident_id === incident.incident_id);
 
   const user_name = (id) => {
     const u = id ? lookups?.users.get(id) : null;
-    return u ? `${u.first_name} ${u.last_name}` : "—";
+    return u ? person_name(u) : "—";
   };
+  const created_by = person_name(detail?.created_by) ?? (incident.created_by_id ? user_name(incident.created_by_id) : null);
+  const reviewed_by = person_name(detail?.reviewed_by) ?? (incident.reviewed_by_id ? user_name(incident.reviewed_by_id) : null);
+
+  // Mapa: el punto de la incidencia y, como referencia, el origen y destino del viaje
+  const origin_area = polygon_to_latlngs(lookups?.locations.get(full_trip?.origin_id)?.geojson);
+  const destination_area = polygon_to_latlngs(lookups?.locations.get(full_trip?.destination_id)?.geojson);
+  const polygons = [];
+  if (origin_area.length) polygons.push({ id: "o", positions: origin_area, label: `Origen: ${full_trip?.origin?.name}` });
+  if (destination_area.length) {
+    polygons.push({ id: "d", positions: destination_area, label: `Destino: ${full_trip?.destination?.name}`, active: true });
+  }
 
   return (
     <aside className="side-panel">
@@ -50,23 +81,49 @@ export default function IncidentPanel({
       <h3>Descripción</h3>
       <p style={{ margin: 0, fontSize: 14 }}>{incident.description}</p>
 
-      {position && (
+      <h3>Ubicación</h3>
+      {position ? (
         <>
-          <h3>Ubicación</h3>
-          <MapView height={200} markers={[{ id: "inc", position, label: "Lugar de la incidencia" }]} />
+          <MapView
+            height={220}
+            polygons={polygons}
+            markers={[
+              {
+                id: "inc",
+                position,
+                radius: 10,
+                color: SEVERITY_COLOR[incident.info?.severity],
+                label: "Lugar de la incidencia",
+              },
+            ]}
+          />
+          <div className="map-legend">
+            <span>
+              {position[0].toFixed(5)}, {position[1].toFixed(5)}
+            </span>
+            {polygons.length > 0 && <span>Las áreas son el origen y destino del viaje</span>}
+          </div>
         </>
+      ) : (
+        <p className="muted small" style={{ margin: 0 }}>
+          Esta incidencia se registró sin ubicación GPS.
+        </p>
       )}
 
       <h3>Viaje</h3>
       <dl className="detail-list wide">
         <dt>Ruta</dt>
         <dd>
-          {trip ? `${trip.origin?.name ?? "—"} → ${trip.destination?.name ?? "—"}` : "—"}
+          {full_trip ? `${full_trip.origin?.name ?? "—"} → ${full_trip.destination?.name ?? "—"}` : "—"}
         </dd>
         <dt>Vehículo</dt>
-        <dd>{trip?.vehicle ? `${trip.vehicle.plate_number} · ${trip.vehicle.brand} ${trip.vehicle.model}` : "—"}</dd>
+        <dd>
+          {full_trip?.vehicle?.plate_number
+            ? `${full_trip.vehicle.plate_number} · ${full_trip.vehicle.brand} ${full_trip.vehicle.model}`
+            : "—"}
+        </dd>
         <dt>Conductor</dt>
-        <dd>{driver_name(trip?.driver)}</dd>
+        <dd>{driver_name(full_trip?.driver)}</dd>
       </dl>
 
       <h3>Seguimiento</h3>
@@ -74,12 +131,12 @@ export default function IncidentPanel({
         <dt>Registrada</dt>
         <dd>{format_datetime(incident.registered_at)}</dd>
         <dt>Reportó</dt>
-        {/* Sin created_by_id significa que la generó el dispositivo del vehículo */}
-        <dd>{incident.created_by_id ? user_name(incident.created_by_id) : "Dispositivo del vehículo"}</dd>
+        {/* Sin creador significa que la generó el dispositivo del vehículo */}
+        <dd>{created_by ?? "Dispositivo del vehículo"}</dd>
         <dt>Revisada</dt>
         <dd>
           {format_datetime(incident.reviewed_at)}
-          {incident.reviewed_by_id && <div className="cell-sub">por {user_name(incident.reviewed_by_id)}</div>}
+          {reviewed_by && <div className="cell-sub">por {reviewed_by}</div>}
         </dd>
         <dt>Cerrada</dt>
         <dd>{format_datetime(incident.closed_at)}</dd>
@@ -109,8 +166,14 @@ export default function IncidentPanel({
         )}
       </dl>
 
-      <h3>Grabaciones</h3>
-      <MediaGallery incident_id={incident.incident_id} />
+      <h3>Evidencias</h3>
+      {detail_state === "loading" ? (
+        <p className="muted small">Cargando evidencias...</p>
+      ) : detail_state === "error" ? (
+        <div className="error">No se pudieron cargar las evidencias.</div>
+      ) : (
+        <MediaGallery media={detail?.media_files ?? []} />
+      )}
 
       <h3>Comentarios</h3>
       {can_manage ? (
@@ -124,41 +187,21 @@ export default function IncidentPanel({
   );
 }
 
-
-function MediaGallery({ incident_id }) {
-  const [media, set_media] = useState([]);
-  const [state, set_state] = useState("loading");
-
-  useEffect(() => {
-    api
-      .get(`/incidents/${incident_id}`)
-      .then(({ data }) => {
-        set_media([...data.media_files]);
-        set_state("ready");
-      })
-      // FastAPI responde 404 "Not Found" cuando la ruta no existe todavía
-      .catch((err) => set_state(is_missing_endpoint(err) && err.response?.data?.detail === "Not Found" ? "missing" : "error"));
-  }, [incident_id]);
-
-  if (state === "loading") return <p className="muted small">Cargando grabaciones...</p>;
-  if (state === "missing") {
-    return (
-      <Notice icon="camera">
-        Las grabaciones estarán disponibles cuando el servidor tenga <code>/incidents/&#123;id&#125;/media</code>.
-      </Notice>
-    );
+// Fotos y videos de la incidencia. file_url es un enlace temporal (expira en ~15 min).
+function MediaGallery({ media }) {
+  if (media.length === 0) {
+    return <p className="muted small" style={{ margin: 0 }}>Esta incidencia no tiene evidencias.</p>;
   }
-  if (state === "error") return <div className="error">No se pudieron cargar las grabaciones.</div>;
-  if (media.length === 0) return <p className="muted small" style={{ margin: 0 }}>Esta incidencia no tiene grabaciones.</p>;
 
+  const sorted = [...media].sort((a, b) => new Date(a.uploaded_at) - new Date(b.uploaded_at));
   return (
     <div className="media-grid">
-      {media.map((m) => (
+      {sorted.map((m) => (
         <a key={m.file_id} className="media-item" href={m.file_url} target="_blank" rel="noreferrer">
           {m.type === "VIDEO" ? (
             <video src={m.file_url} controls preload="metadata" onClick={(e) => e.preventDefault()} />
           ) : (
-            <img src={m.file_url} alt="Captura de la incidencia" loading="lazy" />
+            <img src={m.file_url} alt="Evidencia de la incidencia" loading="lazy" />
           )}
           <span>
             {m.type === "VIDEO" ? "Video" : "Foto"} · {format_datetime(m.uploaded_at)}
@@ -169,7 +212,7 @@ function MediaGallery({ incident_id }) {
   );
 }
 
-
+// Cambiar estado, prioridad y comentarios (solo administradores y agentes)
 function ManageForm({ incident, on_updated }) {
   const [form, set_form] = useState({
     status: incident.status,
@@ -190,7 +233,7 @@ function ManageForm({ incident, on_updated }) {
     set_error("");
     set_success("");
 
-
+    // Solo se envían los campos que cambiaron
     const changes = {};
     if (form.status !== incident.status) changes.status = form.status;
     if (form.priority !== incident.priority) changes.priority = form.priority;
@@ -259,7 +302,7 @@ function ManageForm({ incident, on_updated }) {
       {success && <div className="success">{success}</div>}
 
       <div className="manage-actions">
-        <span className="char-count">Los cambios quedan registrados en la incidencia.</span>
+        <span className="char-count">Tu usuario quedará registrado como revisor.</span>
         <button type="submit" className="btn-primary" disabled={is_saving}>
           {is_saving ? "Guardando..." : "Guardar cambios"}
         </button>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -24,6 +25,7 @@ export default function Navbar() {
       <span className="topbar-date">{today}</span>
 
       <div className="topbar-right">
+        <NotificationBell />
         <div className="topbar-menu">
           <button
             className="topbar-avatar"

@@ -1,0 +1,172 @@
+/* ===== Campana y panel de notificaciones ===== */
+.notif { position: relative; }
+.notif-bell {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: var(--guinda);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.notif-bell:hover,
+.notif-bell.open { background: var(--guinda-soft); }
+.notif-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #d93c42;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bg);
+}
+
+.notif-panel {
+  position: absolute;
+  right: 0;
+  top: 52px;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 12px 36px rgba(110, 15, 43, 0.2);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.notif-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 18px 10px;
+}
+.notif-head b { display: block; font-size: 16px; color: var(--ink); }
+.notif-sub { font-size: 12.5px; color: var(--muted); }
+
+.notif-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 10px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.notif-tabs { display: inline-flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 999px; }
+.notif-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.notif-tabs button.active { background: var(--guinda); color: #fff; }
+.link-btn.small { font-size: 12.5px; text-decoration: none; }
+.link-btn.small:hover { text-decoration: underline; }
+.link-btn.danger { color: #b42318; display: inline-flex; align-items: center; gap: 6px; }
+
+.notif-error { margin: 10px 18px 0; }
+
+.notif-list { max-height: 420px; overflow-y: auto; }
+.notif-empty {
+  padding: 36px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.notif-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #f4ecef;
+  cursor: pointer;
+  position: relative;
+}
+.notif-item:hover { background: #fbf6f8; }
+.notif-item.unread { background: #fdf2f5; }
+.notif-item.unread::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 22px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--guinda);
+}
+.notif-type-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--guinda-soft);
+  color: var(--guinda);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.notif-body { flex: 1; min-width: 0; }
+.notif-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+.notif-item.unread .notif-title { font-weight: 700; }
+.notif-content { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.notif-meta { font-size: 12px; color: #a08990; margin-top: 4px; }
+
+.notif-actions { display: flex; flex-direction: column; gap: 4px; opacity: 0.55; }
+.notif-item:hover .notif-actions { opacity: 1; }
+.notif-icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.notif-icon-btn:hover { background: var(--guinda-soft); color: var(--guinda); }
+.notif-icon-btn.danger:hover { background: #fbe4e4; color: #b42318; }
+.notif-icon-btn:disabled { opacity: 0.4; cursor: wait; }
+
+.notif-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink);
+}
+.notif-foot > div { display: flex; gap: 12px; align-items: center; }
+.notif-danger-btn {
+  border: 0;
+  border-radius: 999px;
+  background: #b42318;
+  color: #fff;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.notif-danger-btn { white-space: nowrap; }
