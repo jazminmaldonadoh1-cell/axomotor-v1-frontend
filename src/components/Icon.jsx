@@ -24,6 +24,7 @@ const ICON_PATHS = {
   refresh: "M20 11a8 8 0 10-2.3 5.7M20 5v6h-6",
   info: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8v.01",
   comment: "M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z",
+  menu: "M4 6h16M4 12h16M4 18h16",
 };
 
 export default function Icon({ name, size = 19, color = "currentColor" }) {
