@@ -358,16 +358,44 @@ body {
 .detail-list dt { color: var(--muted); }
 .detail-list dd { margin: 0; }
 
-/* ===== Pantallas angostas ===== */
-@media (max-width: 800px) {
-  .app-shell { flex-direction: column; }
-  .app-side { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; padding: 10px 12px; overflow-x: auto; }
-  .app-brand { padding: 0 12px 0 4px; }
-  .app-nav { flex-direction: row; overflow: visible; }
-  .app-nav-link { white-space: nowrap; padding: 10px 14px; }
-  .app-side-footer { display: none; }
-  .app-topbar { padding: 16px 16px 0; }
+/* ===== Menú hamburguesa (pantallas angostas) ===== */
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.menu-button {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--guinda);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  place-items: center;
+}
+.side-overlay { display: none; }
+
+@media (max-width: 900px) {
+  .menu-button { display: grid; }
+  .app-topbar { padding: 16px 16px 0; align-items: center; }
   .app-content { padding: 0 16px 24px; }
+  .app-side {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    height: 100vh;
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+  .app-side.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, 0.3); }
+  .side-overlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 10, 21, 0.45);
+    z-index: 30;
+  }
 }
 
 /* Anula reglas de la plantilla de Vite que centran y encogen la app */
