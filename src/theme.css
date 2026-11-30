@@ -688,3 +688,50 @@ body { display: block; min-width: 0; place-items: initial; }
 .pagination-page { font-size: 13px; color: var(--muted); }
 .pagination .btn-outline { padding: 8px 16px; }
 .pagination .btn-outline:disabled { opacity: 0.45; cursor: default; }
+
+
+
+/* ===== Registro de conductores ===== */
+.login-card.register-card {
+  max-width: 640px;
+  width: 100%;
+}
+
+.register-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.register-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+  text-align: left;
+}
+
+.register-section {
+  margin: 20px 0 4px;
+  text-align: left;
+  color: var(--guinda);
+  font-size: 0.95rem;
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.auth-switch a {
+  color: var(--guinda);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .register-grid {
+    grid-template-columns: 1fr;
+  }
+}
