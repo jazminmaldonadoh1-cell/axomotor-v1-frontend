@@ -648,3 +648,27 @@ body { display: block; min-width: 0; place-items: initial; }
   .hero-icon { display: none; }
   .checklist { grid-template-columns: 1fr; }
 }
+
+
+
+
+/* ===== Tarjeta de Telegram (Cuenta) ===== */
+.tg-status {
+  align-self: flex-start;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #efe8ea;
+  color: #6d5a61;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tg-status.tg-linked { background: #ddf1e3; color: #1e6b3a; }
+.tg-link-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: 14px;
+}
+.tg-link-actions { display: flex; flex-wrap: wrap; gap: 10px; }
