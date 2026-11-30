@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
 export default function Login() {
@@ -52,6 +52,11 @@ export default function Login() {
         <button type="submit" disabled={loading}>
           {loading ? "Entrando..." : "Entrar"}
         </button>
+
+        <p className="auth-switch">
+          ¿Eres conductor y no tienes cuenta?{" "}
+          <Link to="/register">Crear cuenta de conductor</Link>
+        </p>
       </form>
     </div>
   );
