@@ -4,6 +4,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { get_error_text } from "./helpers";
 import UsersTab from "./UsersTab";
 import DriversTab from "./DriversTab";
+import LocationsTab from "./LocationsTab";
 
 export default function Admin() {
   const { user: me } = useAuth();
@@ -58,21 +59,24 @@ export default function Admin() {
         <button className="tab" disabled title="Pendiente: falta el endpoint en el backend">
           Vehículos
         </button>
-        <button className="tab" disabled title="Pendiente: falta el endpoint en el backend">
+        <button
+          className={tab === "locations" ? "tab active" : "tab"}
+          onClick={() => set_tab("locations")}
+        >
           Ubicaciones conocidas
         </button>
       </div>
 
-      {tab === "users" ? (
+      {tab === "users" && (
         <UsersTab
           users={users}
           drivers={drivers}
           current_username={me.username}
           on_changed={load_data}
         />
-      ) : (
-        <DriversTab drivers={drivers} on_changed={load_data} />
       )}
+      {tab === "drivers" && <DriversTab drivers={drivers} on_changed={load_data} />}
+      {tab === "locations" && <LocationsTab />}
     </div>
   );
 }
