@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
 import api from "../../api/client";
+import Pagination from "../../components/Pagination";
+import { paginate } from "../../utils/paginate";
 import { get_error_text } from "./helpers";
 import UserFormModal from "./UserFormModal";
 
 // Pestaña de usuarios: lista, alta, edición y habilitar/deshabilitar
 export default function UsersTab({ users, drivers, current_username, on_changed }) {
   const [search, set_search] = useState("");
+  const [page, set_page] = useState(1);
   const [modal, set_modal] = useState(null); // null | { user } (user undefined = alta)
   const [action_error, set_action_error] = useState("");
 
@@ -31,15 +34,23 @@ export default function UsersTab({ users, drivers, current_username, on_changed 
     const term = search.trim().toLowerCase();
     if (!term) return users;
     return users.filter((u) =>
-      `${u.first_name} ${u.last_name} ${u.username} ${u.email}`
+      `${u.first_name} ${u.last_name ?? ""} ${u.username} ${u.email}`
         .toLowerCase()
         .includes(term)
     );
   }, [users, search]);
 
+  // Solo se dibujan las filas de la página actual
+  const page_items = paginate(filtered, page);
+
+  function handle_search(value) {
+    set_search(value);
+    set_page(1);
+  }
+
   async function toggle_enabled(u) {
     const action = u.is_enabled ? "deshabilitar" : "habilitar";
-    if (!window.confirm(`¿Seguro que quieres ${action} a ${u.first_name} ${u.last_name}?`)) {
+    if (!window.confirm(`¿Seguro que quieres ${action} a ${u.first_name} ${u.last_name ?? ""}?`)) {
       return;
     }
     set_action_error("");
@@ -58,7 +69,7 @@ export default function UsersTab({ users, drivers, current_username, on_changed 
           className="search-input"
           placeholder="Buscar por nombre, usuario o correo..."
           value={search}
-          onChange={(e) => set_search(e.target.value)}
+          onChange={(e) => handle_search(e.target.value)}
         />
         <button className="btn-primary" onClick={() => set_modal({})}>
           + Nuevo usuario
@@ -81,7 +92,7 @@ export default function UsersTab({ users, drivers, current_username, on_changed 
             </tr>
           </thead>
           <tbody>
-            {filtered.map((u) => (
+            {page_items.map((u) => (
               <tr key={u.user_id} className="no-click">
                 <td>
                   {u.first_name} {u.last_name}
@@ -117,6 +128,7 @@ export default function UsersTab({ users, drivers, current_username, on_changed 
             ))}
           </tbody>
         </table>
+        <Pagination page={page} total={filtered.length} on_change={set_page} />
       </div>
 
       {modal && (

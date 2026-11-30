@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import api from "../../api/client";
+import { fetch_all } from "../../api/lookups";
+import Pagination from "../../components/Pagination";
+import { paginate } from "../../utils/paginate";
 
 // Convierte "2027-03-15" en una fecha local (evita desfase por zona horaria)
 function parse_date(value) {
@@ -53,13 +55,13 @@ export default function Drivers() {
   const [error, set_error] = useState("");
   const [search, set_search] = useState("");
   const [selected, set_selected] = useState(null);
+  const [page, set_page] = useState(1);
 
-  // Carga conductores y usuarios al mismo tiempo, y los une por user_id
+  // Carga todos los conductores (fetch_all pide página por página al backend)
   useEffect(() => {
     async function load_data() {
       try {
-        const drivers_res = await api.get("/drivers/")
-        set_drivers(drivers_res.data);
+        set_drivers(await fetch_all("/drivers/"));
       } catch (err) {
         set_error(get_error_text(err));
       } finally {
@@ -74,14 +76,21 @@ export default function Drivers() {
     const term = search.trim().toLowerCase();
     if (!term) return drivers;
     return drivers.filter((d) => {
-      const full_name = d.user ? `${d.user.first_name} ${d.user.last_name}` : "";
       return (
-        full_name.toLowerCase().includes(term) ||
+        get_full_name(d).toLowerCase().includes(term) ||
         d.license_number.toLowerCase().includes(term) ||
         (d.user?.email ?? "").toLowerCase().includes(term)
       );
     });
   }, [drivers, search]);
+
+  // Solo se dibujan las filas de la página actual
+  const page_items = paginate(filtered, page);
+
+  function handle_search(value) {
+    set_search(value);
+    set_page(1);
+  }
 
   if (is_loading) return <p>Cargando...</p>;
   if (error) return <div className="error">{error}</div>;
@@ -97,7 +106,7 @@ export default function Drivers() {
         className="search-input"
         placeholder="Buscar por nombre, licencia o correo"
         value={search}
-        onChange={(e) => set_search(e.target.value)}
+        onChange={(e) => handle_search(e.target.value)}
       />
 
       {filtered.length === 0 ? (
@@ -121,7 +130,7 @@ export default function Drivers() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((d) => {
+                {page_items.map((d) => {
                   const license = get_license_status(d.license_exp_date);
                   const is_selected = selected?.driver_id === d.driver_id;
                   return (
@@ -150,6 +159,7 @@ export default function Drivers() {
                 })}
               </tbody>
             </table>
+            <Pagination page={page} total={filtered.length} on_change={set_page} />
           </div>
 
           <DriverPanel driver={selected} />
