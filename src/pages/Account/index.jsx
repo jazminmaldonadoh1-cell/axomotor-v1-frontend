@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import Icon from "../../components/Icon";
+import TelegramCard from "./TelegramCard";
 
 // Formato del diccionario de datos: +XX XXX-XXX-XXXX
 const PHONE_REGEX = /^\+\d{1,2} \d{3}-\d{3}-\d{3,4}$/;
@@ -363,6 +364,9 @@ export default function Account() {
             </button>
           </div>
         </form>
+
+        {/* Solo los conductores pueden vincular Telegram */}
+        {user.role === "DRIVER" && <TelegramCard />}
       </div>
 
       <section className="form-card">
