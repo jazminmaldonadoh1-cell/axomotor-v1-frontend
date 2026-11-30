@@ -41,7 +41,9 @@ export default function Admin() {
   return (
     <div>
       <h1>Panel de administración</h1>
-      <p className="muted">Crea, edita y deshabilita usuarios y conductores.</p>
+      <p className="muted">
+        Crea, edita y deshabilita usuarios y conductores. Los vehículos se gestionan en su propia sección.
+      </p>
 
       <div className="tabs">
         <button
@@ -55,9 +57,6 @@ export default function Admin() {
           onClick={() => set_tab("drivers")}
         >
           Conductores
-        </button>
-        <button className="tab" disabled title="Pendiente: falta el endpoint en el backend">
-          Vehículos
         </button>
         <button
           className={tab === "locations" ? "tab active" : "tab"}
