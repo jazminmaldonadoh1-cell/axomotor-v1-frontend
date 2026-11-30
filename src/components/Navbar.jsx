@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import Icon from "./Icon";
+import NotificationBell from "./NotificationBell";
 
 // on_menu_click abre la barra lateral en pantallas angostas
 export default function Navbar({ on_menu_click }) {
@@ -31,6 +32,7 @@ export default function Navbar({ on_menu_click }) {
       </div>
 
       <div className="topbar-right">
+        <NotificationBell />
         <div className="topbar-menu">
           <button
             className="topbar-avatar"

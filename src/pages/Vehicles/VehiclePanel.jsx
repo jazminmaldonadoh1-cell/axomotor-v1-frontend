@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/client";
+import { fetch_all } from "../../api/lookups";
 import Badge from "../../components/Badge";
 import Icon from "../../components/Icon";
 import MapView from "../../components/MapView";
@@ -119,9 +120,9 @@ function use_vehicle_list(url, vehicle_id) {
 
   useEffect(() => {
 
-    api
-      .get(url, { params: { vehicle_id } })
-      .then(({ data }) => {
+    // El backend filtra por vehicle_id; se vuelve a filtrar aquí por seguridad
+    fetch_all(url, { vehicle_id })
+      .then((data) => {
         set_items(data.filter((x) => x.vehicle_id === vehicle_id));
         set_state("ready");
       })
@@ -269,10 +270,15 @@ function LocationTab({ vehicle_id }) {
 
   useEffect(() => {
     api
-      .get(`/tracking/positions?vehicle_id=${vehicle_id}`)
+      .get("/tracking/positions", { params: { vehicle_id } })
       .then(({ data }) => {
-
-        set_positions(data);
+        // Vienen de la más reciente a la más antigua: se toman las últimas 50
+        // y se ordenan de la más antigua a la más reciente para dibujar la línea
+        const recent = [...data]
+          .sort((a, b) => new Date(b.registered_at) - new Date(a.registered_at))
+          .slice(0, 50)
+          .reverse();
+        set_positions(recent);
         set_state("ready");
       })
       .catch(() => set_state("error"));

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import api from "../../api/client";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
 import {
+  fetch_all,
   load_lookups,
   resolve_trip,
   find_my_driver_id,
@@ -14,6 +14,10 @@ import Icon from "../../components/Icon";
 import { TRIP_STATUS } from "../../utils/labels";
 import { format_short_datetime, is_missing_endpoint, load_error_text } from "../../utils/format";
 import TripPanel from "./TripPanel";
+import TripFormModal from "./TripFormModal";
+
+// Roles que pueden crear viajes y cambiar su estado
+const MANAGE_ROLES = ["ADMIN", "AGENT"];
 
 
 const FILTERS = [
@@ -37,31 +41,43 @@ export default function TripsTab() {
   const [filter, set_filter] = useState("ALL");
   const [selected_id, set_selected_id] = useState(null);
 
-  useEffect(() => {
-    async function load_data() {
-      try {
-        const lk = await load_lookups();
-        set_lookups(lk);
-        const { data } = await api.get("/trips/");
-        let list = data.map((t) => resolve_trip(t, lk));
+  const can_manage = MANAGE_ROLES.includes(user.role);
+  const [is_form_open, set_is_form_open] = useState(false);
 
-        // Un conductor solo ve sus propios viajes
-        if (is_driver) {
-          const my_id = find_my_driver_id(lk, user.username);
-          list = list.filter((t) => t.driver_id === my_id);
-        }
+  const load_data = useCallback(async () => {
+    try {
+      const lk = await load_lookups();
+      set_lookups(lk);
+      const data = await fetch_all("/trips/");
+      let list = data.map((t) => resolve_trip(t, lk));
 
-        list.sort((a, b) => new Date(b.departure_date) - new Date(a.departure_date));
-        set_trips(list);
-      } catch (err) {
-        if (is_missing_endpoint(err)) set_not_available(true);
-        else set_error(load_error_text(err, "la lista de viajes"));
-      } finally {
-        set_is_loading(false);
+      // Un conductor solo ve sus propios viajes
+      if (is_driver) {
+        const my_id = find_my_driver_id(lk, user.username);
+        list = list.filter((t) => t.driver_id === my_id);
       }
+
+      list.sort((a, b) => new Date(b.departure_date) - new Date(a.departure_date));
+      set_trips(list);
+      set_error("");
+    } catch (err) {
+      if (is_missing_endpoint(err)) set_not_available(true);
+      else set_error(load_error_text(err, "la lista de viajes"));
+    } finally {
+      set_is_loading(false);
     }
-    load_data();
   }, [is_driver, user.username]);
+
+  useEffect(() => {
+    load_data();
+  }, [load_data]);
+
+  // Al crear o actualizar un viaje se recarga la lista y se deja seleccionado
+  async function handle_saved(trip) {
+    await load_data();
+    set_selected_id(trip.trip_id);
+    set_filter("ALL");
+  }
 
   
   const counts = useMemo(() => {
@@ -126,11 +142,19 @@ export default function TripsTab() {
             </button>
           ))}
         </div>
+        {can_manage && (
+          <button className="btn-primary" style={{ gap: 8, marginLeft: "auto" }} onClick={() => set_is_form_open(true)}>
+            <Icon name="plus" size={16} />
+            Nuevo viaje
+          </button>
+        )}
       </div>
 
       {trips.length === 0 ? (
         <p className="muted">
-          {is_driver ? "No tienes viajes asignados." : "Todavía no hay viajes registrados."}
+          {is_driver
+            ? "No tienes viajes asignados."
+            : `Todavía no hay viajes registrados.${can_manage ? " Usa «Nuevo viaje» para programar el primero." : ""}`}
         </p>
       ) : (
         <div className="split-layout">
@@ -190,6 +214,8 @@ export default function TripsTab() {
               key={selected.trip_id}
               trip={selected}
               lookups={lookups}
+              can_manage={can_manage}
+              on_updated={handle_saved}
               on_close={() => set_selected_id(null)}
             />
           ) : (
@@ -201,6 +227,14 @@ export default function TripsTab() {
             </aside>
           )}
         </div>
+      )}
+      {is_form_open && (
+        <TripFormModal
+          lookups={lookups}
+          trips={trips}
+          on_close={() => set_is_form_open(false)}
+          on_saved={handle_saved}
+        />
       )}
     </>
   );

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import api from "../../api/client";
+import { fetch_all } from "../../api/lookups";
 import { useAuth } from "../../auth/AuthContext";
 import Badge from "../../components/Badge";
 import Icon from "../../components/Icon";
@@ -28,7 +28,7 @@ export default function Vehicles() {
 
   const load_vehicles = useCallback(async () => {
     try {
-      const { data } = await api.get("/vehicles/");
+      const data = await fetch_all("/vehicles/");
       set_vehicles([...data].sort((a, b) => a.plate_number.localeCompare(b.plate_number)));
       set_error("");
     } catch (err) {
