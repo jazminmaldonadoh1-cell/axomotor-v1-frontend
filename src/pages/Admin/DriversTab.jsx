@@ -1,26 +1,43 @@
 import { useMemo, useState } from "react";
 import api from "../../api/client";
+import Pagination from "../../components/Pagination";
+import { paginate } from "../../utils/paginate";
 import { format_date, get_error_text, get_license_status } from "./helpers";
 import DriverFormModal from "./DriverFormModal";
+
+// Nombre completo del conductor; no escribe "null" si no tiene apellido
+function get_full_name(driver) {
+  return driver.user
+    ? `${driver.user.first_name} ${driver.user.last_name ?? ""}`.trimEnd()
+    : "";
+}
 
 // Pestaña de conductores: edición de licencia y habilitar/deshabilitar
 export default function DriversTab({ drivers, on_changed }) {
   const [search, set_search] = useState("");
+  const [page, set_page] = useState(1);
   const [editing, set_editing] = useState(null);
   const [action_error, set_action_error] = useState("");
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return drivers;
-    return drivers.filter((d) => {
-      const name = d.user ? `${d.user.first_name} ${d.user.last_name}` : "";
-      return `${name} ${d.license_number}`.toLowerCase().includes(term);
-    });
+    return drivers.filter((d) =>
+      `${get_full_name(d)} ${d.license_number}`.toLowerCase().includes(term)
+    );
   }, [drivers, search]);
+
+  // Solo se dibujan las filas de la página actual
+  const page_items = paginate(filtered, page);
+
+  function handle_search(value) {
+    set_search(value);
+    set_page(1);
+  }
 
   async function toggle_enabled(d) {
     const action = d.is_enabled ? "deshabilitar" : "habilitar";
-    const name = d.user ? `${d.user.first_name} ${d.user.last_name}` : "este conductor";
+    const name = get_full_name(d) || "este conductor";
     if (!window.confirm(`¿Seguro que quieres ${action} a ${name}?`)) return;
     set_action_error("");
     try {
@@ -38,7 +55,7 @@ export default function DriversTab({ drivers, on_changed }) {
           className="search-input"
           placeholder="Buscar por nombre o licencia..."
           value={search}
-          onChange={(e) => set_search(e.target.value)}
+          onChange={(e) => handle_search(e.target.value)}
         />
       </div>
       <p className="muted">
@@ -65,11 +82,11 @@ export default function DriversTab({ drivers, on_changed }) {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((d) => {
+              {page_items.map((d) => {
                 const license = get_license_status(d.license_exp_date);
                 return (
                   <tr key={d.driver_id} className="no-click">
-                    <td>{d.user ? `${d.user.first_name} ${d.user.last_name}` : "—"}</td>
+                    <td>{get_full_name(d) || "—"}</td>
                     <td>{d.license_number}</td>
                     <td>{d.license_class}</td>
                     <td>{format_date(d.license_exp_date)}</td>
@@ -97,6 +114,7 @@ export default function DriversTab({ drivers, on_changed }) {
               })}
             </tbody>
           </table>
+          <Pagination page={page} total={filtered.length} on_change={set_page} />
         </div>
       )}
 

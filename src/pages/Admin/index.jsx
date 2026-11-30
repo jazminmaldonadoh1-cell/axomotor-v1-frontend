@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import api from "../../api/client";
+import { fetch_all } from "../../api/lookups";
 import { useAuth } from "../../auth/AuthContext";
 import { get_error_text } from "./helpers";
 import UsersTab from "./UsersTab";
@@ -13,16 +13,15 @@ export default function Admin() {
   const [is_loading, set_is_loading] = useState(true);
   const [error, set_error] = useState("");
 
-  // Carga usuarios y conductores, y une cada conductor con su usuario
+  // Carga todos los usuarios y conductores (fetch_all pide página por página al backend)
   const load_data = useCallback(async () => {
     try {
-      const [users_res, drivers_res] = await Promise.all([
-        api.get("/users/"),
-        api.get("/drivers/"),
+      const [users_list, drivers_list] = await Promise.all([
+        fetch_all("/users/"),
+        fetch_all("/drivers/"),
       ]);
-      const users_by_id = new Map(users_res.data.map((u) => [u.user_id, u]));
-      set_users(users_res.data);
-      set_drivers(drivers_res.data);
+      set_users(users_list);
+      set_drivers(drivers_list);
       set_error("");
     } catch (err) {
       set_error(get_error_text(err, "No se pudo cargar la información."));

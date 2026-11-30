@@ -672,3 +672,19 @@ body { display: block; min-width: 0; place-items: initial; }
   border-radius: 14px;
 }
 .tg-link-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+
+/* ===== Paginación de tablas ===== */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid #f0e4e8;
+}
+.pagination-buttons { display: flex; align-items: center; gap: 12px; }
+.pagination-page { font-size: 13px; color: var(--muted); }
+.pagination .btn-outline { padding: 8px 16px; }
+.pagination .btn-outline:disabled { opacity: 0.45; cursor: default; }
