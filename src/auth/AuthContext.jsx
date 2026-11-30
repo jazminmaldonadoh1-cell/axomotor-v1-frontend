@@ -13,9 +13,14 @@ function decodeToken(token) {
   }
 }
 
+// Si hay refresh_token, un access_token vencido todavía sirve para saber quién es
+// el usuario: la primera petición lo renovará sola.
 function userFromToken(token) {
   const data = token && decodeToken(token);
-  if (!data || data.exp * 1000 < Date.now()) return null;
+  if (!data) return null;
+  const is_expired = data.exp * 1000 < Date.now();
+  const can_renew = !!localStorage.getItem("refresh_token");
+  if (is_expired && !can_renew) return null;
   return { username: data.sub, role: data.role };
 }
 
@@ -31,11 +36,13 @@ export function AuthProvider({ children }) {
     form.append("password", password);
     const { data } = await api.post("/auth/token", form);
     localStorage.setItem("token", data.access_token);
+    localStorage.setItem("refresh_token", data.refresh_token);
     setUser(userFromToken(data.access_token));
   }
 
   function logout() {
     localStorage.removeItem("token");
+    localStorage.removeItem("refresh_token");
     setUser(null);
   }
 
