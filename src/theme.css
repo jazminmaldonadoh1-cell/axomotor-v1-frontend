@@ -1064,3 +1064,85 @@ body { display: block; min-width: 0; place-items: initial; }
     left: 24px;
   }
 }
+
+
+/* ===== Registro de conductores: tarjeta ancha y campos en dos columnas ===== */
+.auth-card-wide {
+  max-width: 700px;
+  padding: 44px 48px;
+}
+
+.auth-card-wide h1 {
+  font-size: 32px;
+}
+
+.auth-card-wide .auth-subtitle {
+  margin-bottom: 24px;
+}
+
+.auth-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+}
+
+.auth-grid .auth-field {
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+.auth-grid .auth-field-full {
+  grid-column: 1 / -1;
+}
+
+.auth-section-title {
+  margin: 8px 0 16px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--auth-guinda);
+}
+
+/* Campos sin ícono (lista de clase y fechas) */
+.auth-input-plain input {
+  padding-left: 16px;
+}
+
+.auth-input select {
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 16px;
+  border: 1.5px solid #ead8de;
+  border-radius: 12px;
+  background: #f7edf0;
+  font-family: inherit;
+  font-size: 16px;
+  color: #2a0a15;
+}
+
+.auth-input select:focus {
+  outline: none;
+  border-color: var(--auth-guinda);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(122, 16, 51, 0.15);
+}
+
+@media (max-width: 900px) {
+  .auth-card-wide {
+    padding: 32px 22px;
+  }
+
+  .auth-grid {
+    grid-template-columns: 1fr;
+  }
+}
