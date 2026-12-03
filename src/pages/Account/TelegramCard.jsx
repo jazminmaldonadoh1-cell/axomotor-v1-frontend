@@ -22,9 +22,8 @@ export default function TelegramCard() {
 
   async function load_status() {
     try {
-      const { data: me } = await api.get("/users/me");
-      const { data: drivers } = await api.get("/drivers/", { params: { user_id: me.user_id } });
-      set_is_linked(Boolean(drivers[0]?.has_linked_telegram_account));
+      const { data: me } = await api.get("/drivers/me");
+      set_is_linked(Boolean(me.has_linked_telegram_account));
       set_error("");
     } catch {
       set_is_linked(false);
@@ -41,7 +40,12 @@ export default function TelegramCard() {
     set_is_copied(false);
     set_is_working(true);
     try {
-      const { data } = await api.post("/link_bot/");
+      if (is_linked) {
+        await api.delete("/drivers/reset_link");
+        set_is_linked(false);
+      }
+
+      const { data } = await api.post("/drivers/create_link");
       set_link(data);
     } catch (err) {
       if (!err.response) set_error("No se pudo conectar con el servidor.");
